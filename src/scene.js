@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import gsap from 'gsap';
 import { narrowZoom } from './framing.js';
-import { BG_LAYER, makeFloaters, placeFloaters, flyIn, flyOut, popIn, disposeTree } from './floaters.js';
+import { BG_LAYER, makeFloaters, placeFloaters, flyIn, flyOut, popIn } from './floaters.js';
 import { createPost } from './post.js';
 import { createDrip } from './drip.js';
 import { projectUV, iceCreamMaterial, createLayerState, SCAN_CUT } from './icecream.js';
@@ -163,7 +163,7 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
     paintPaper();
     const old = flo.children.slice();
     if (live) flyOut(old, gone);
-    else old.forEach((o) => { flo.remove(o); disposeTree(o); });
+    else flo.remove(...old);
     const fresh = makeFloaters(f);
     flo.add(...fresh);
     placeFloaters(fresh, cam);
@@ -182,7 +182,7 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
   // --- Formato: el actual se hunde y el nuevo cae con rebote; las granas y las capas pasan al nuevo
   function setFormat(i, animate) {
     dirty = true;
-    if (!formats || i === fmt) { fmt = i; return; }
+    if (!formats || !api.ready || i === fmt) { fmt = i; return; } // durante la carga lo aplica warmUp al final
     if (i !== 0) paintPaper(true); // por si el repintado en espera todavía no corrió
     const from = formats.list[fmt].group, to = formats.list[i];
     fmt = i;
@@ -241,10 +241,10 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
   // Los toppings de muestra son solo de "Armalo": al irse a la carta la salsa se retira y las granas desaparecen
   const storyGranas = () => (story.presence > 0.5 ? story.show : 0);
   // Cada pieza entra en su tramo: la base sube desde abajo, las bochas caen con rebote
-  function applyStory() {
+  function applyStory(at = fmt) {
     if (!formats) return;
     // tramos solapados; el último termina justo en a = 1
-    const parts = formats.list[fmt].parts, n = parts.length, span = 0.85 / n, win = 1 - (n - 1) * span;
+    const parts = formats.list[at].parts, n = parts.length, span = 0.85 / n, win = 1 - (n - 1) * span;
     parts.forEach(({ obj, from }, j) => {
       const e = clamp01((story.a - j * span) / win);
       const home = obj.userData.home;
@@ -369,6 +369,46 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
     quality.sample(dtMs);
   });
 
+  // Precalentado con el pipeline real (canvas todavía invisible): compilar no alcanza, porque en Windows (ANGLE/D3D)
+  // cada shader termina de compilarse la primera vez que se dibuja en cada destino (capa desenfocada, MSAA, sombra).
+  // Por eso se dibuja cada formato con los ingredientes de cada sabor, la gota y las granas, todo dentro del encuadre.
+  async function warmUp() {
+    granas.mesh.count = granas.mesh.instanceMatrix.count;
+    ice.add(drip.mesh);
+    drip.mesh.position.set(0, -0.12, 0.95);
+    drip.mesh.scale.setScalar(1);
+    frame();
+    const sets = flavors.map((f) => makeFloaters(f));
+    const warm = new THREE.Group();
+    sets.forEach((set) => { warm.add(...set); placeFloaters(set, cam); });
+    // sin recorte por encuadre: aunque el canvas todavía no tenga su tamaño, cada objeto se dibuja de verdad
+    warm.traverse((o) => { o.frustumCulled = false; });
+    scene.add(warm);
+    formats.list.forEach((f) => { f.group.visible = true; });
+    await renderer.compileAsync(scene, cam); // en paralelo donde se puede (KHR_parallel_shader_compile)
+    const draw = () => { renderer.shadowMap.needsUpdate = true; if (post) post.render(); else renderer.render(scene, cam); };
+    for (let i = 0; i < formats.list.length; i++) {
+      formats.list.forEach((f, j) => { f.group.visible = j === i; });
+      moveGranas(formats.list[i]);
+      granas.mesh.count = granas.mesh.instanceMatrix.count;
+      applyStory(i);
+      for (const set of sets) {
+        warm.children.forEach((o) => { o.visible = set.includes(o); });
+        draw();
+        await new Promise((r) => setTimeout(r)); // un dibujo por tarea: la intro sigue fluida mientras tanto
+      }
+    }
+    scene.remove(warm);
+    ice.remove(drip.mesh);
+    paintPaper(); // por si cambiaron el formato durante la carga
+    formats.list.forEach((f, i) => { f.group.visible = i === fmt; });
+    moveGranas(formats.list[fmt]);
+    granas.setUser(user.granas, false);
+    if (!user.granas) granas.mesh.count = 0;
+    applyStory();
+    draw();
+  }
+
   // Modelo de Tripo + HDRI de Poly Haven; hasta que carguen se ve el poster (main.js)
   api.loaded = Promise.all([
     new HDRLoader().loadAsync(BASE + 'hdri/studio_small_09_1k.hdr'),
@@ -399,26 +439,7 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
     moveGranas(formats.list[fmt]);
     if (user.coat.v || user.sauce.v || user.granas) setExtras({ coat: user.coat.v > 0, sauce: user.sauce.v > 0, granas: user.granas }, false);
     restPose();
-    // compila los shaders de todos los formatos y las granas antes: el primer cambio no se traba
-    granas.mesh.count = granas.mesh.instanceMatrix.count;
-    frame();
-    // ingredientes de los 6 sabores: sus materiales usan variantes distintas (sheen, clearcoat, doble cara) y
-    // cada una compila un shader la primera vez que aparece. Se compilan ahora y quedan guardados (sin dibujarse).
-    const warm = new THREE.Group();
-    flavors.forEach((f) => warm.add(...makeFloaters(f)));
-    warm.children.forEach((o, i) => o.position.set((i % 10) - 5, 0, -2));
-    scene.add(warm);
-    await renderer.compileAsync(scene, cam);
-    // sube texturas y compila las variantes del post-procesado para todos los formatos (el canvas sigue invisible)
-    renderer.shadowMap.needsUpdate = true;
-    if (post) post.render(); else renderer.render(scene, cam);
-    granas.setUser(user.granas, false);
-    if (!user.granas) granas.mesh.count = 0;
-    warm.visible = false;
-    formats.list.forEach((f, i) => { f.group.visible = i === fmt; });
-    applyStory();
-    renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, cam);
+    await warmUp();
     api.ready = true;
     if (motion) popIn(flo.children);
     syncDrip();

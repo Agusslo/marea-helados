@@ -12,12 +12,14 @@ const EVERY = [6, 10]; // segundos entre gotas
  * @param {{parent: THREE.Object3D, color: () => THREE.Color, floorY: number}} opts
  */
 export function createDrip({ parent, color, floorY }) {
-  const geo = new THREE.SphereGeometry(0.075, 20, 14);
-  let drop = null, tl = null, timer = null, running = false;
+  // Una sola gota que se reusa: un material nuevo por gota recompilaba su shader cada vez (tirón cada 6-10 s)
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, sheen: 0.5 }));
+  drop.castShadow = true;
+  let tl = null, timer = null, running = false;
 
   const clear = () => {
     tl?.kill();
-    if (drop) { parent.remove(drop); drop.material.dispose(); drop = null; }
+    parent.remove(drop);
   };
   const schedule = () => {
     timer = gsap.delayedCall(gsap.utils.random(...EVERY), spawn);
@@ -25,10 +27,9 @@ export function createDrip({ parent, color, floorY }) {
   function spawn() {
     clear();
     const a = gsap.utils.random(-0.8, 0.8); // del lado que mira a la cámara
-    drop = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: color().clone(), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, sheen: 0.5 }));
+    drop.material.color.copy(color());
     drop.position.set(Math.sin(a) * RIM_R, RIM_Y, Math.cos(a) * RIM_R);
     drop.scale.setScalar(0);
-    drop.castShadow = true;
     parent.add(drop);
     const p = drop.position, s = drop.scale;
     tl = gsap.timeline({ onComplete: () => { clear(); if (running) schedule(); } })
@@ -42,6 +43,7 @@ export function createDrip({ parent, color, floorY }) {
   }
 
   return {
+    mesh: drop, // para compilar su shader antes (scene.js)
     start() { if (running) return; running = true; schedule(); },
     stop() { running = false; timer?.kill(); clear(); },
   };

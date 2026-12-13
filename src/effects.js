@@ -17,19 +17,17 @@ export const paintHero = (hero, color) => hero.style.setProperty('--paint', colo
 export function wash(hero, from, color) {
   const h = visibleRect(hero), s = from.getBoundingClientRect();
   if (!h) { paintHero(hero, color); return gsap.timeline(); } // hero fuera de pantalla (carta): sin círculo
-  const layer = hero.querySelector('.wash'), inner = layer.firstElementChild;
+  const layer = hero.querySelector('.wash');
   const x = s.left + s.width / 2 - h.left, y = s.top + s.height / 2 - h.top;
   const r = Math.ceil(Math.hypot(Math.max(x, h.width - x), Math.max(y, h.height - y)));
   layer.style.setProperty('--paint', color);
-  // círculo de 2r centrado en el helado; adentro, el degradé del hero alineado con el hero
-  gsap.set(layer, { left: x - r, top: y - r, width: 2 * r, height: 2 * r, visibility: 'visible', scale: 0.01, transformOrigin: '50% 50%' });
-  gsap.set(inner, { left: r - x, top: r - y, width: h.width, height: h.height, scale: 100, transformOrigin: `${x}px ${y}px` });
-  const k = { s: 0.01 }; // quickSetter no acepta el atajo scale: se usa set
-  return gsap.timeline({ onComplete: () => { paintHero(hero, color); gsap.set(layer, { visibility: 'hidden' }); } })
-    .to(k, {
-      s: 1, duration: 0.85, ease: 'power2.inOut',
-      onUpdate: () => { gsap.set(layer, { scale: k.s }); gsap.set(inner, { scale: 1 / k.s }); },
-    });
+  // círculo liso de 2r centrado en el helado; al cubrir todo se pinta el hero (con su centro claro) y el círculo se desvanece
+  gsap.set(layer, { left: x - r, top: y - r, width: 2 * r, height: 2 * r, visibility: 'visible', opacity: 1, scale: 0.01, transformOrigin: '50% 50%' });
+  return gsap.timeline()
+    .to(layer, { scale: 1, duration: 0.85, ease: 'power2.inOut' })
+    .add(() => paintHero(hero, color))
+    .to(layer, { opacity: 0, duration: 0.35, ease: 'power1.out' })
+    .set(layer, { visibility: 'hidden' });
 }
 
 /** Título partido en letras para el reveal; el lector de pantalla sigue leyendo la palabra entera. */

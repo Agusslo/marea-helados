@@ -47,7 +47,9 @@ function useFlatFallback(err) {
 
 // La intro (solo primera visita) hace subir el poster; el 3D espera a que termine para no saltar
 const introDone = intro({ logoPath: '.logo path', rise: poster.complete && poster.naturalWidth ? posterWrap : null, motion: anim });
-
+// Un círculo del mismo color (no se ve): la primera vez que se dibuja, el GPU compila lo que necesita para pintarlo
+// (sin esto, el primer cambio de sabor se traba ~200 ms en Windows). Así ya está listo para el primer cambio. Queda en `tl`: si cambian de sabor antes, go() lo cierra.
+if (anim) introDone.then(() => { if (!tl) tl = wash(hero, stage, F[cur].c); });
 // El canvas aparece sobre el poster (misma pose y encuadre) y recién después se va el poster
 async function reveal3d() {
   await introDone;
