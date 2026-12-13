@@ -95,6 +95,14 @@ function upPrice() {
   $('#add').textContent = 'Agregar ' + money(unit().p * qty);
 }
 
+// La pestaña toma el color del sabor: el mismo favicon.svg con otro color de círculo
+const favicon = $('link[rel=icon][type="image/svg+xml"]'), themeColor = $('meta[name=theme-color]');
+const faviconSvg = fetch(favicon.href).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+function paintFavicon(color) {
+  themeColor.content = color;
+  faviconSvg.then((svg) => { if (svg) favicon.href = 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/fill="#[0-9a-f]{6}"/, `fill="${color}"`)); });
+}
+
 // El marcado del primer sabor viene pre-renderizado en index.html; esto actualiza al cambiar
 function setContent(i) {
   const f = F[i];
@@ -116,6 +124,7 @@ function setContent(i) {
   $('#live').textContent = f.name + ', desde ' + money(f.price);
   upPrice();
   $('#mName').textContent = f.name;
+  paintFavicon(f.c);
 }
 // Ingredientes SVG: solo para el cucurucho de respaldo
 function setFlatParts(f) {
