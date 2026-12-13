@@ -208,7 +208,9 @@ html.calm .step{opacity:1;transform:none}
 
 /* ---------- Botón de sonido ---------- */
 .snd{width:44px;height:44px;display:grid;place-items:center;border:2px solid currentColor;border-radius:99px;background:none;color:inherit;cursor:pointer;padding:0}
-.snd .w1,.snd .w2{display:none}.snd[aria-pressed=true] .w1,.snd[aria-pressed=true] .w2{display:block}.snd[aria-pressed=true] .x{display:none}
+/* barritas: bajas = apagado; con música las mueve sound.js (con movimiento reducido quedan en estas alturas) */
+.snd .bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.25);transition:transform .12s}
+.snd[aria-pressed=true] .bar{transform:scaleY(.6)}.snd[aria-pressed=true] .bar:nth-child(2){transform:scaleY(.95)}.snd[aria-pressed=true] .bar:nth-child(3){transform:scaleY(.75)}
 .snd:focus-visible,.bag:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 
 /* ---------- Cursor propio (solo con mouse; cursor.js) ---------- */

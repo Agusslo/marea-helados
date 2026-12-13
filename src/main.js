@@ -20,7 +20,7 @@ const canvas = $('#gl'), poster = $('#poster'), posterWrap = $('#posterWrap');
 const title = createTitle($('#name'), anim);
 root.classList.toggle('calm', !anim); // movimiento reducido: textos de "Armalo" quietos y completos
 const lenis = setupSmooth(anim);
-const sound = setupSound($('#snd'));
+const sound = setupSound($('#snd'), { motion: anim });
 // El helado viaja del hero a "Armalo" y a la carta (un solo canvas fijo).
 // Va antes que el marquee y el footer: ScrollTrigger mide en orden y el pin de "Armalo" corre todo lo de abajo
 const journey = setupJourney({ slots: { hero: stage, story: $('#armaStage'), dock: $('#dock') }, steps: [...$$('.step')], motion: anim });
@@ -130,6 +130,7 @@ function go(n, dir) {
   n = (n + F.length) % F.length;
   if (n === cur) return;
   dir = dir || (n > cur ? 1 : -1);
+  sound.swoosh();
   if (!anim) { setContent(n); paintHero(hero, F[n].c); return; }
   if (tl) tl.progress(1);
   const live = is3d(), flatEl = flat ? '#cone' : posterWrap;
@@ -181,7 +182,7 @@ stage.addEventListener('pointercancel', () => { x0 = null; });
 $('#cfg').addEventListener('change', (e) => {
   upPrice();
   if (e.target.name === 'fmt') { three?.setFormat(+e.target.value, anim); sound.crunch(); }
-  if (e.target.name === 'ext') { three?.setExtras(extras(), anim); if (e.target.checked) sound.pop(); }
+  if (e.target.name === 'ext') { three?.setExtras(extras(), anim); if (e.target.checked) (e.target.value === '1' ? sound.sprinkle : sound.pop)(); }
 });
 $('#minus').onclick = () => { qty = Math.max(1, qty - 1); upPrice(); };
 $('#plus').onclick = () => { qty = Math.min(20, qty + 1); upPrice(); };
