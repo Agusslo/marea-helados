@@ -263,7 +263,8 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
   }
   // Captura el helado sin ingredientes flotantes, a w×h px (solo la usa el generador de posters)
   function snapshot(f, w, h) {
-    const pr = renderer.getPixelRatio();
+    const pr = renderer.getPixelRatio(), was = { ...story };
+    setStory({ a: 1, show: 0, presence: 0 }); // armado como en la portada, aunque la página haya cargado scrolleada en "Armalo"
     tint.value.set(f.s);
     flo.visible = gone.visible = false;
     drip.stop();
@@ -278,6 +279,7 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
     renderer.render(scene, cam);
     const url = canvas.toDataURL('image/webp', 0.9); // sincrónico: el buffer se borra al cambiar de tamaño
     flo.visible = gone.visible = true;
+    setStory(was);
     syncDrip();
     renderer.setPixelRatio(pr);
     renderer.setSize(cw, ch, false);
