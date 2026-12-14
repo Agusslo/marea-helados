@@ -30,6 +30,7 @@ input{accent-color:currentColor}
 .wash{position:absolute;z-index:0;visibility:hidden;pointer-events:none;will-change:transform,opacity;background:radial-gradient(circle closest-side,var(--paint) calc(100% - 2px),transparent)}
 nav{display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;padding:18px max(5vw,16px);max-width:1440px;margin:0 auto;position:relative;z-index:3}
 .logo{display:inline-flex;align-items:center;gap:8px;font:italic 28px/1 'DM Serif Display',Georgia,serif;margin-right:auto;text-decoration:none;color:inherit;letter-spacing:-.01em}
+.logo svg{height:18px;width:auto;flex:none}
 nav a.l{color:inherit;text-decoration:none;font-weight:500}
 nav a.l:hover{text-decoration:underline}
 .bag{border:2px solid currentColor;background:none;border-radius:99px;padding:8px 18px;min-height:44px;font-weight:700;cursor:pointer}
@@ -175,7 +176,10 @@ html.no3d .dock{display:none}html.no3d .carta{grid-template-columns:minmax(0,1fr
 .foot-top a{color:inherit}
 .foot-mark{display:flex;align-items:center;gap:2cqw;color:inherit;text-decoration:none;font:italic calc(100cqw / 3.05)/.82 'DM Serif Display',Georgia,serif;letter-spacing:-.04em;margin:0 0 0 -.06em}
 .foot-mark svg{width:15cqw;height:auto;flex:none;overflow:visible}
-.foot-cred{margin:0;font-size:13px;opacity:.8;max-width:80ch}
+.foot-cred,.foot-demo{margin:0;font-size:13px;opacity:.8;max-width:80ch}
+.foot-demo{font-weight:600}
+.redes{display:flex;gap:16px;flex-wrap:wrap}
+.dir a{color:inherit}
 @media(max-width:900px){.foot{padding-bottom:96px}} /* deja ver los créditos sobre la barra fija */
 
 /* ---------- Armalo: el helado se arma con el scroll ---------- */

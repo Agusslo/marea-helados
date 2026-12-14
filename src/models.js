@@ -1,3 +1,4 @@
+import config from './config.js';
 import * as THREE from 'three';
 
 // Los tres formatos del pedido como modelos 3D. Todos apoyan en el mismo piso y usan las bochas del
@@ -57,7 +58,7 @@ export const SCAN_LAYERS = {
   scoop: { y0: NECK, coatDepth: 0.78, sauceDepth: 0.95 },
 };
 
-// Papel con una franja del color del sabor y la ola de Marea; se repinta al cambiar de sabor
+// Papel con una franja del color del sabor y el nombre del local; se repinta al cambiar de sabor
 function paperTexture() {
   const c = document.createElement('canvas');
   c.width = 1024;
@@ -78,17 +79,9 @@ function paperTexture() {
     x.fillRect(0, 150, 1024, 64);
     x.font = 'italic 64px "DM Serif Display", Georgia, serif';
     x.textBaseline = 'middle';
-    for (const ox of [90, 602]) {
-      x.lineWidth = 7;
-      x.strokeStyle = band;
-      x.lineCap = 'round';
-      x.beginPath();
-      x.moveTo(ox, 92);
-      for (let k = 0; k < 4; k++) x.quadraticCurveTo(ox + k * 30 + 15, k % 2 ? 108 : 64, ox + (k + 1) * 30, 86);
-      x.stroke();
-      x.fillStyle = '#2a1608';
-      x.fillText('marea', ox + 140, 86);
-    }
+    x.textAlign = 'center';
+    x.fillStyle = '#2a1608';
+    for (const cx of [256, 768]) x.fillText(config.logo.texto, cx, 86, 420); // dos veces: se ve de cualquier lado
     tex.needsUpdate = true;
   };
   return { tex, paint };

@@ -3,13 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marea Helados</title>
+<!--head-->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#b8692c">
-<meta name="claude:search" content="Sitio web de una heladería de playa inventada, Marea, con un selector animado de seis sabores. Cada sabor cambia el color de fondo, la tipografía gigante y los ingredientes que flotan alrededor de un cucurucho dibujado. Se arrastra o se usan flechas para cambiar de sabor, se arma el pedido con formato y extras y se envía por WhatsApp. Estilo landing de producto premium, tipo e-commerce de bebidas.">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;500;700&display=swap">
@@ -22,7 +20,7 @@
 <header class="hero" id="hero">
 <div class="wash" aria-hidden="true"></div>
 <nav>
-  <a class="logo" href="#" aria-label="Marea, inicio"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><path d="M1 12c3.5 0 3.5-5 7-5s3.5 5 7 5 3.5-5 7-5 3.5 5 7 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>marea</a>
+  <a class="logo" href="#" aria-label="<!--logoLabel-->"><!--logo--></a>
   <a class="l" href="#carta">La carta</a>
   <a class="l" href="#local">El local y horarios</a>
   <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Prender música"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect class="bar" x="4.5" y="4" width="3.6" height="16" rx="1.8"/><rect class="bar" x="10.2" y="4" width="3.6" height="16" rx="1.8"/><rect class="bar" x="15.9" y="4" width="3.6" height="16" rx="1.8"/></svg></button>
@@ -36,7 +34,7 @@
     <p class="d txt" id="desc"><!--desc--></p>
     <ul class="tags txt" id="tags"><!--tags--></ul>
     <p class="price txt">Desde<strong id="price"><!--price--></strong></p>
-    <p class="note">Precios, sabores y horarios de ejemplo.</p>
+    <!--note-->
   </div>
   <div class="stage" id="stage">
     <div id="parts" aria-hidden="true"></div>
@@ -91,52 +89,43 @@
   <div class="arma-in">
     <div class="arma-copy">
       <h2 class="arma-k" id="armaT">Armalo</h2>
-      <ol class="steps">
-        <li class="step"><b aria-hidden="true">01</b><h3 id="step1T">El barquillo.</h3><p id="step1P">Crocante, siempre.</p></li>
-        <li class="step"><b aria-hidden="true">02</b><h3>Las bochas.</h3><p>Hacemos cada sabor todos los días en el local.</p></li>
-        <li class="step"><b aria-hidden="true">03</b><h3>El final es tuyo.</h3><p>Baño, granas o salsa.</p></li>
-      </ol>
+      <ol class="steps"><!--steps--></ol>
     </div>
     <div class="arma-stage" id="armaStage" aria-hidden="true"></div>
   </div>
 </section>
 
-<div class="marquee" id="mq1" aria-hidden="true"><div class="mq-track"><p>Helado artesanal <i>·</i> a una cuadra del mar <i>·</i> Helado artesanal <i>·</i> a una cuadra del mar <i>·</i>&nbsp;</p></div></div>
+<div class="marquee" id="mq1" aria-hidden="true"><div class="mq-track"><p><!--marquee--></p></div></div>
 
 <section class="band" id="carta"><div class="carta">
   <div class="dock" id="dock" aria-hidden="true"></div>
   <div class="carta-list">
-    <h2>La carta de hoy</h2>
-    <p>Seis sabores hechos en el día. Pasá el mouse o tocá uno para verlo de cerca.</p>
+    <h2><!--cartaTitle--></h2>
+    <p><!--cartaIntro--></p>
     <ul class="menu" id="menu"><!--menu--></ul>
   </div>
 </div></section>
 
-<div class="marquee" id="mq2" aria-hidden="true"><div class="mq-track"><p>Helado artesanal <i>·</i> a una cuadra del mar <i>·</i> Helado artesanal <i>·</i> a una cuadra del mar <i>·</i>&nbsp;</p></div></div>
+<div class="marquee" id="mq2" aria-hidden="true"><div class="mq-track"><p><!--marquee--></p></div></div>
 
 <main class="band loc" id="local">
   <div class="local">
     <div>
-      <h2>Helado artesanal a una cuadra del mar</h2>
-      <p>Hacemos cada sabor todos los días en el local, con leche entera y fruta de estación. Pedí desde la web, armalo como quieras y te lo tenemos listo para retirar o te lo llevamos a la playa.</p>
-      <p>Si pedís por la web, el pedido llega directo a nuestro WhatsApp con el detalle y el total.</p>
+      <h2><!--localTitle--></h2>
+      <!--localText-->
     </div>
-    <ul class="hrs">
-      <li>Diciembre a marzo <b>11 a 1 h</b></li>
-      <li>Abril y noviembre <b>Fines de semana, 13 a 22 h</b></li>
-      <li>Delivery en la playa <b>14 a 19 h</b></li>
-      <li>Retiro en el local <b>Sin cargo</b></li>
-    </ul>
+    <ul class="hrs"><!--hours--></ul>
   </div>
 </main>
 </div>
 <footer class="foot" id="foot">
-  <div class="foot-top"><span>Heladería de playa · Costa Atlántica</span><a href="#hero">Volver arriba</a></div>
-  <a class="foot-mark" href="#hero" aria-label="Marea, volver arriba"><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M1 12c3.5 0 3.5-5 7-5s3.5 5 7 5 3.5-5 7-5 3.5 5 7 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>marea</span></a>
-  <p class="foot-cred">Sitio de demostración con datos de ejemplo · Modelo 3D basado en Tripo AI (CC BY 4.0), generado con Hunyuan3D 2.1 · Iluminación: HDRI “Studio Small 09” de Poly Haven (CC0)</p>
+  <div class="foot-top"><span><!--foot--></span><span class="redes"><!--socials--></span><a href="#hero">Volver arriba</a></div>
+  <a class="foot-mark" href="#hero" aria-label="<!--footLabel-->"><!--footMark--></a>
+  <!--demo-->
+  <p class="foot-cred">Modelo 3D basado en Tripo AI (CC BY 4.0), generado con Hunyuan3D 2.1 · Iluminación: HDRI “Studio Small 09” de Poly Haven (CC0)</p>
 </footer>
 
-<div class="mbar" aria-label="Pedido rápido"><span id="mName">Dulce de leche</span><button class="ma" id="mAdd" type="button">Agregar</button><button class="mc" id="mCart" type="button">Pedido <b id="mN">0</b></button></div>
+<div class="mbar" aria-label="Pedido rápido"><span id="mName"><!--mName--></span><button class="ma" id="mAdd" type="button">Agregar</button><button class="mc" id="mCart" type="button">Pedido <b id="mN">0</b></button></div>
 <div class="ov" id="ov" hidden></div>
 <aside id="cart" hidden aria-label="Tu pedido">
   <div class="ch"><h2>Tu pedido</h2><button class="x" id="close" type="button" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>

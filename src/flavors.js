@@ -1,15 +1,25 @@
-// Datos de ejemplo: sabores, formatos, extras y los ingredientes dibujados en SVG
-export const FLAVORS = [
-  { name: 'Dulce de leche', word: 'DULCE', desc: 'Dulce de leche repostero batido lento, con lluvia de chocolate amargo partido a mano.', tags: ['Dulce de leche', 'Chocolate amargo', 'El más pedido'], price: 4500, c: '#b8692c', s: '#e9b26e', sh: '#a8692c', ik: '#fff8ef', ing: ['gota', 'choco'] },
-  { name: 'Frutilla a la crema', word: 'FRUTILLA', desc: 'Frutillas frescas de la quinta con crema suave. Rosado de verdad, sin colorantes.', tags: ['Frutilla', 'Crema', 'Fresco'], price: 4500, c: '#d9475f', s: '#ffc4ce', sh: '#e98a99', ik: '#fff5f6', ing: ['frutilla', 'frutilla'] },
-  { name: 'Limón al agua', word: 'LIMÓN', desc: 'Exprimido en el día, ácido justo y bien helado. El que pedís después de la playa.', tags: ['Limón', 'Al agua', 'Apto veganos'], price: 4200, c: '#e3a812', s: '#fff3a0', sh: '#e0b52a', ik: '#2b2006', ing: ['limon', 'hoja'] },
-  { name: 'Chocolate suizo', word: 'CHOCO', desc: 'Cacao al 60% con trozos de chocolate con leche. Para los que no negocian.', tags: ['Cacao 60%', 'Trozos de chocolate', 'Cremoso'], price: 4800, c: '#3f2419', s: '#9a6448', sh: '#6b3d2a', ik: '#fff3ea', ing: ['choco', 'choco'] },
-  { name: 'Maracuyá', word: 'MARACUYÁ', desc: 'Pulpa de maracuyá con sus semillas, entre dulce y ácido. Sabe a vacaciones.', tags: ['Maracuyá', 'Semillas', 'Al agua'], price: 4800, c: '#ee8619', s: '#ffd776', sh: '#d9a23f', ik: '#2e1704', ing: ['maracuya', 'hoja'] },
-  { name: 'Menta granizada', word: 'MENTA', desc: 'Menta fresca de la huerta con chips de chocolate negro. Frío del bueno.', tags: ['Menta', 'Chips de chocolate', 'Fresco'], price: 4500, c: '#23876b', s: '#c3f1dd', sh: '#7cc8a8', ik: '#f2fffa', ing: ['hoja', 'choco'] },
-];
+import config from './config.js';
 
-export const FORMATS = [['Cucurucho · 2 bochas', 0], ['Vasito · 3 bochas', 1200], ['Cuarto kilo', 3000]];
-export const EXTRAS = [['Baño de chocolate', 800], ['Granas de colores', 500], ['Salsa de dulce de leche', 600]];
+// Los datos salen de config.js; acá se pasan a la forma corta que usa el resto del código
+// (c, s, sh, ik son también las variables CSS --c, --s, --sh, --ik)
+export const FLAVORS = config.sabores.map((f) => ({
+  name: f.nombre,
+  word: f.palabra || f.nombre.split(' ')[0].toUpperCase(),
+  desc: f.descripcion,
+  tags: f.etiquetas ?? [],
+  price: f.precio,
+  c: f.colores.fondo,
+  s: f.colores.helado,
+  sh: f.colores.sombra,
+  ik: f.colores.texto,
+  ing: f.ingredientes,
+}));
+
+export const FORMATS = config.formatos;
+export const EXTRAS = config.extras;
+// Lo que el 3D sabe dibujar: el índice es el de la lista de formatos de models.js
+export const MODELS = ['cucurucho', 'vasito', 'pote'];
+export const EFFECTS = ['baño', 'granas', 'salsa'];
 
 // Ingredientes del cucurucho SVG (respaldo sin WebGL)
 export const ING_SVG = {

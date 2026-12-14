@@ -36,7 +36,11 @@ Abrí http://localhost:5173.
 | `npm run build` | Build de producción en `dist/`. |
 | `npm run preview` | Sirve `dist/` para probar el build. |
 
-Los posters de cada sabor (`public/posters/*.webp`) se regeneran abriendo http://localhost:5173/?posters con `npm run dev` corriendo.
+## Usarlo para otra heladería
+
+Todo lo del local está en [`src/config.js`](src/config.js): nombre, logo, colores, sabores, formatos y extras con precios, horarios, dirección, WhatsApp, redes, textos y `demo` (la línea "Sitio de demostración" del pie). Si algo está mal escrito, `npm run dev` y `npm run build` dicen qué (`node src/config-check.test.js` prueba ese control).
+
+Después de cambiar sabores, colores o logo, abrí http://localhost:5173/?posters con `npm run dev` corriendo y esperá a que la pestaña diga "Posters listos": regenera los posters de cada sabor, `favicon.ico`, `apple-touch-icon.png` y `share.jpg` (la imagen al compartir el link). `favicon.svg` y `site.webmanifest` salen solos de la config.
 
 ## Deploy en Vercel
 
@@ -51,11 +55,12 @@ También se puede publicar desde la terminal con `npx vercel` (vista previa) o `
 
 ```
 index.html          página (el primer sabor se precarga en el build)
-public/             modelo 3D (cone.json + tex.jpg), HDRI y posters
+public/             modelo 3D (cone.json + tex.jpg), HDRI, posters e íconos
 src/main.js         arranque: carrito, sabores, scroll, cursor, sonido
 src/scene.js        escena three.js: helado, formatos, extras, loop de render
 src/journey.js      el helado viaja entre portada, "Armalo" y la carta
-src/flavors.js      datos de los sabores
+src/config.js       todo lo personalizable del local
+src/render.js       marcado, meta tags y favicon a partir de la config
 src/styles.css      estilos
 ```
 

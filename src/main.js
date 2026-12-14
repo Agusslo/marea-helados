@@ -1,7 +1,8 @@
 import gsap from 'gsap';
-import { FLAVORS as F, FORMATS, EXTRAS, ING_SVG, ING_SVG_POS } from './flavors.js';
+import config from './config.js';
+import { FLAVORS as F, FORMATS, EXTRAS, MODELS, ING_SVG, ING_SVG_POS } from './flavors.js';
 import { posterUrl } from './framing.js';
-import { money, COLOR_KEYS, wordHtml, tagsHtml, counterText } from './render.js';
+import { esc, money, COLOR_KEYS, wordHtml, tagsHtml, counterText, faviconSvg } from './render.js';
 import { wash, paintHero, createTitle, flyToCart, intro, revealFooter } from './effects.js';
 import { setupJourney } from './journey.js';
 import { setupSmooth } from './smooth.js';
@@ -73,7 +74,7 @@ else import('./scene.js').then(({ createScene }) => {
   three = createScene({ canvas, stage, hero, motion: anim, flavors: F });
   if (!three) return useFlatFallback(new Error('WebGL no disponible'));
   three.setFlavor(F[cur]);
-  three.setFormat(unit().f, false);
+  three.setFormat(model(unit().f), false);
   three.setExtras(extras(), false);
   journey.attach(three);
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('posters')) import('./posters-dev.js').then((m) => m.makePosters(three, F));
@@ -83,24 +84,24 @@ else import('./scene.js').then(({ createScene }) => {
 function unit() {
   const f = +$('[name=fmt]:checked').value;
   const ex = [...$$('[name=ext]:checked')].map((e) => +e.value);
-  return { f, ex, p: F[cur].price + FORMATS[f][1] + ex.reduce((a, i) => a + EXTRAS[i][1], 0) };
+  return { f, ex, p: F[cur].price + FORMATS[f].precio + ex.reduce((a, i) => a + EXTRAS[i].precio, 0) };
 }
-// Extras marcados en el formulario: 0 baño, 1 granas, 2 salsa (orden de EXTRAS)
+// Cada formato se dibuja con uno de los modelos 3D; cada extra puede tener un efecto en el 3D (config.js)
+const model = (f) => MODELS.indexOf(FORMATS[f].modelo);
 const extras = () => {
-  const on = (i) => $(`[name=ext][value="${i}"]`).checked;
-  return { coat: on(0), granas: on(1), sauce: on(2) };
+  const on = new Set([...$$('[name=ext]:checked')].map((e) => EXTRAS[+e.value].efecto));
+  return { coat: on.has('baño'), granas: on.has('granas'), sauce: on.has('salsa') };
 };
 function upPrice() {
   $('#q').value = qty;
   $('#add').textContent = 'Agregar ' + money(unit().p * qty);
 }
 
-// La pestaña toma el color del sabor: el mismo favicon.svg con otro color de círculo
+// La pestaña toma el color del sabor: el mismo favicon.svg (sale de config.js) con los colores del sabor
 const favicon = $('link[rel=icon][type="image/svg+xml"]'), themeColor = $('meta[name=theme-color]');
-const faviconSvg = fetch(favicon.href).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-function paintFavicon(color) {
-  themeColor.content = color;
-  faviconSvg.then((svg) => { if (svg) favicon.href = 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/fill="#[0-9a-f]{6}"/, `fill="${color}"`)); });
+function paintFavicon(f) {
+  themeColor.content = f.c;
+  favicon.href = 'data:image/svg+xml,' + encodeURIComponent(faviconSvg(f.c, f.ik));
 }
 
 // El marcado del primer sabor viene pre-renderizado en index.html; esto actualiza al cambiar
@@ -124,7 +125,7 @@ function setContent(i) {
   $('#live').textContent = f.name + ', desde ' + money(f.price);
   upPrice();
   $('#mName').textContent = f.name;
-  paintFavicon(f.c);
+  paintFavicon(f);
 }
 // Ingredientes SVG: solo para el cucurucho de respaldo
 function setFlatParts(f) {
@@ -190,15 +191,15 @@ stage.addEventListener('pointercancel', () => { x0 = null; });
 
 $('#cfg').addEventListener('change', (e) => {
   upPrice();
-  if (e.target.name === 'fmt') { three?.setFormat(+e.target.value, anim); sound.crunch(); }
-  if (e.target.name === 'ext') { three?.setExtras(extras(), anim); if (e.target.checked) (e.target.value === '1' ? sound.sprinkle : sound.pop)(); }
+  if (e.target.name === 'fmt') { three?.setFormat(model(+e.target.value), anim); sound.crunch(); }
+  if (e.target.name === 'ext') { three?.setExtras(extras(), anim); if (e.target.checked) (EXTRAS[+e.target.value].efecto === 'granas' ? sound.sprinkle : sound.pop)(); }
 });
 $('#minus').onclick = () => { qty = Math.max(1, qty - 1); upPrice(); };
 $('#plus').onclick = () => { qty = Math.min(20, qty + 1); upPrice(); };
 $('#cfg').addEventListener('submit', (e) => {
   e.preventDefault();
   const u = unit();
-  cart.push({ n: F[cur].name, f: FORMATS[u.f][0], ex: u.ex.map((i) => EXTRAS[i][0]), q: qty, p: u.p });
+  cart.push({ n: F[cur].name, f: FORMATS[u.f].nombre, ex: u.ex.map((i) => EXTRAS[i].nombre), q: qty, p: u.p });
   qty = 1;
   upPrice();
   sound.pop();
@@ -213,12 +214,12 @@ function renderCart() {
   $('#bagN').textContent = $('#mN').textContent = cart.reduce((a, c) => a + c.q, 0);
   const tot = cart.reduce((a, c) => a + c.p * c.q, 0);
   $('#items').innerHTML = cart.length
-    ? cart.map((c, i) => `<li><span>${c.q}× ${c.n} · ${money(c.p * c.q)}</span><small>${c.f}${c.ex.length ? ' · ' + c.ex.join(', ') : ''}</small><button class="rm" type="button" data-i="${i}">Quitar</button></li>`).join('')
+    ? cart.map((c, i) => `<li><span>${c.q}× ${esc(c.n)} · ${money(c.p * c.q)}</span><small>${esc(c.f)}${c.ex.length ? ' · ' + esc(c.ex.join(', ')) : ''}</small><button class="rm" type="button" data-i="${i}">Quitar</button></li>`).join('')
     : '<li class="empty">Todavía no agregaste nada.</li>';
   $('#total').textContent = money(tot);
-  const txt = 'Hola Marea! Quiero pedir:\n' + cart.map((c) => `- ${c.q}x ${c.n} (${c.f}${c.ex.length ? ', ' + c.ex.join(', ') : ''})`).join('\n') + '\nTotal: ' + money(tot);
+  const txt = config.saludoWhatsapp + '\n' + cart.map((c) => `- ${c.q}x ${c.n} (${c.f}${c.ex.length ? ', ' + c.ex.join(', ') : ''})`).join('\n') + '\nTotal: ' + money(tot);
   const w = $('#wa');
-  w.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  w.href = `https://wa.me/${config.whatsapp}?text=` + encodeURIComponent(txt);
   w.setAttribute('aria-disabled', !cart.length);
 }
 $('#items').onclick = (e) => { const b = e.target.closest('.rm'); if (b) { cart.splice(+b.dataset.i, 1); renderCart(); } };
