@@ -38,18 +38,32 @@ Abrí http://localhost:5173.
 
 ## Usarlo para otra heladería
 
-Todo lo del local está en [`src/config.js`](src/config.js): nombre, logo, colores, sabores, formatos y extras con precios, horarios, dirección, WhatsApp, redes, textos y `demo` (la línea "Sitio de demostración" del pie). Si algo está mal escrito, `npm run dev` y `npm run build` dicen qué (`node src/config-check.test.js` prueba ese control).
+Todo lo del local está en [`src/config.js`](src/config.js): nombre, logo, colores, sabores, formatos y extras con precios, horarios, dirección, WhatsApp, redes, textos y `demo` (la línea "Sitio de demostración" del pie). Si algo está mal escrito, `npm run dev` y `npm run build` dicen qué (`npm test` prueba ese control).
 
 Después de cambiar sabores, colores o logo, abrí http://localhost:5173/?posters con `npm run dev` corriendo y esperá a que la pestaña diga "Posters listos": regenera los posters de cada sabor, `favicon.ico`, `apple-touch-icon.png` y `share.jpg` (la imagen al compartir el link). `favicon.svg` y `site.webmanifest` salen solos de la config.
 
-## Deploy en Vercel
+## Publicarlo
 
-El proyecto ya trae `vercel.json` (framework Vite, `npm run build` y carpeta `dist`):
+Es un sitio estático: `npm run build` deja todo en `dist/`, sin servidor.
 
-1. Subí el repo a GitHub, GitLab o Bitbucket.
-2. En Vercel: **Add New → Project**, importá el repo y aceptá la configuración detectada.
+### La demo: GitHub Pages
 
-También se puede publicar desde la terminal con `npx vercel` (vista previa) o `npx vercel --prod`.
+La demo (https://agusslo.github.io/marea-helados/) se publica sola con cada push a `main`: el workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) instala, corre `npm run build -- --base=/<repo>/` (Pages sirve el sitio en `/<repo>/`) y sube `dist/`. En un repo nuevo hay que elegir una vez **Settings → Pages → Source: GitHub Actions**.
+
+GitHub Pages no es para sitios comerciales (sus condiciones excluyen tiendas y negocios online), así que es solo para la demo.
+
+### El sitio de cada heladería: Cloudflare Pages
+
+1. Pasá la config del local a `src/config.js` (con `demo: false` y `url` con su dominio) y regenerá las imágenes con `?posters`.
+2. Subí el repo a GitHub o GitLab.
+3. En Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, elegí el repo y completá:
+   - Framework preset: **Vite** (o ninguno)
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - Variable de entorno `NODE_VERSION` = `22`
+4. Cada push a la rama elegida vuelve a publicar. En **Custom domains** se conecta el dominio del local.
+
+Cloudflare sirve el sitio en la raíz del dominio, así que no hace falta `--base`.
 
 ## Estructura
 

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node src/config-check.test.js"
   },
   "dependencies": {
     "gsap": "^3.15.1",

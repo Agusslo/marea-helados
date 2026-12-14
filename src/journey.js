@@ -58,7 +58,7 @@ export function setupJourney({ slots, steps, motion }) {
       return;
     }
     const a = p.toStory < 1 ? 1 - p.toStory : clamp01(p.pin / BUILD_END);
-    const show = clamp01((p.pin - BUILD_END + 0.08) / (1 - BUILD_END));
+    const show = clamp01((p.pin - BUILD_END) / (1 - BUILD_END)); // toppings recién en el paso 3, con el helado ya armado
     const presence = p.toDock > 0 ? 1 - p.toDock : p.toStory;
     three?.setStory({ a, show, presence });
     showStep(p.toStory < 1 ? -1 : p.pin < BUILD_END * 0.42 ? 0 : p.pin < BUILD_END ? 1 : 2);
@@ -71,9 +71,20 @@ export function setupJourney({ slots, steps, motion }) {
     three.setCanvasSize(Math.min(innerWidth, Math.max(...rs.map((r) => r.width)) * 1.6), Math.min(innerHeight, Math.max(...rs.map((r) => r.height)) * 1.35));
   };
   ScrollTrigger.addEventListener('refresh', size);
+
+  // Lugares donde se puede ver el helado (hero entero, arco, tarjeta), con sus bordes redondeados
+  const frames = [slots.hero.closest('header'), slots.story, slots.dock];
+  let radii = [];
+  const readRadii = () => {
+    radii = frames.map((el) => { const cs = getComputedStyle(el); return [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(parseFloat); });
+  };
+  ScrollTrigger.addEventListener('refresh', readRadii);
+  const clip = () => frames.map((el, i) => ({ r: el.getBoundingClientRect(), rad: radii[i] }));
+
   const attach = (t) => {
     three = t;
-    t.track(rect);
+    readRadii();
+    t.track(rect, clip);
     size();
     apply();
   };
@@ -85,8 +96,10 @@ export function setupJourney({ slots, steps, motion }) {
   const section = slots.story.closest('section');
   // desde que asoma "Armalo" (en el celu el hero es largo); clamp: en desktop el hero es más corto que la pantalla
   ScrollTrigger.create({ trigger: section, start: 'clamp(top bottom)', end: 'top top', onUpdate: (st) => { p.toStory = st.progress; apply(); } });
-  ScrollTrigger.create({ trigger: section, start: 'top top', end: `+=${PIN_LEN * 100}%`, pin: true, onUpdate: (st) => pinTo(st.progress) });
-  ScrollTrigger.create({ trigger: slots.dock.closest('section'), start: 'top bottom', end: 'top 15%', onUpdate: (st) => { p.toDock = st.progress; apply(); } });
+  const pin = ScrollTrigger.create({ trigger: section, start: 'top top', end: `+=${PIN_LEN * 100}%`, pin: true, onUpdate: (st) => pinTo(st.progress) });
+  // A la carta: sale del arco al terminar "Armalo" y llega justo cuando la tarjeta asoma abajo (nunca se la ve vacía).
+  // En el medio pasa por fuera de los recortes: no tapa la marquesina.
+  ScrollTrigger.create({ start: () => pin.end, endTrigger: slots.dock.parentElement, end: 'top bottom', onUpdate: (st) => { p.toDock = st.progress; apply(); } });
   apply();
   return { attach };
 }

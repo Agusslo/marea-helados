@@ -72,7 +72,7 @@ export function createGranas({ count, physics }) {
   // estado de cada grana: posición relativa a su lugar (y = altura sobre él), velocidad, giro, escala
   const st = Array.from({ length: count }, () => ({ y: 0, vy: 0, ox: 0, oz: 0, rot: 0, s: 1, done: true }));
   let mode = 'off'; // off | sim | tween | on
-  let user = false, story = 0, tl = null, acc = 0;
+  let user = false, story = null, tl = null, acc = 0; // story: null = manda el cliente; número = manda "Armalo"
 
   const write = () => {
     for (let i = 0; i < spots.length; i++) {
@@ -126,18 +126,25 @@ export function createGranas({ count, physics }) {
     mesh,
     /** Nuevos lugares (cambio de formato). Las granas quedan donde estén: el llamador decide si caen. */
     setSpots(next) { kill(); spots = next.slice(0, count); rest(); mesh.count = 0; mode = 'off'; user = false; },
-    /** El cliente marca o desmarca "Granas de colores". */
+    /** El cliente marca o desmarca "Granas de colores" (fuera de "Armalo" se ve; adentro se guarda para la vuelta). */
     setUser(on, animate) {
       if (on === user) return;
       user = on;
+      if (story !== null) return;
       if (on) show(animate);
-      else if (story > 0) this.setStory(story);
       else hide(animate);
     },
-    /** La sección "Armalo" (0 sin granas, 1 todas apoyadas), solo si el cliente no las eligió. */
+    /**
+     * "Armalo": null = fuera de la sección (vuelven las granas del cliente); 0 a 1 = las de muestra, de ninguna a todas apoyadas.
+     * Mientras dura, las del cliente no se ven: viven en el formato y quedarían flotando con el helado desarmado.
+     */
     setStory(p) {
+      const was = story;
       story = p;
-      if (user) return;
+      if (p === null) {
+        if (was !== null) { kill(); if (user) show(false); else { mesh.count = 0; mode = 'off'; } }
+        return;
+      }
       if (p <= 0) { if (mode !== 'off') { kill(); mesh.count = 0; mode = 'off'; } return; }
       if (!tl || mode !== 'story') { kill(); tl = fallTimeline(); mode = 'story'; mesh.count = spots.length; }
       tl.progress(Math.min(1, p));

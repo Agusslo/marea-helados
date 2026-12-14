@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import gsap from 'gsap';
-import { narrowZoom } from './framing.js';
+import { narrowZoom, clipPath } from './framing.js';
 import { BG_LAYER, makeFloaters, placeFloaters, flyIn, flyOut, popIn } from './floaters.js';
 import { createPost } from './post.js';
 import { createDrip } from './drip.js';
@@ -115,8 +115,8 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
   }
 
   // --- Encuadre: el canvas sigue al rectángulo y la cámara se corre para que el helado quede igual
-  let getRect = () => stage.getBoundingClientRect(), last = null, cw = 0, ch = 0, frameKey = '';
-  function track(fn) { getRect = fn; }
+  let getRect = () => stage.getBoundingClientRect(), getClip = null, last = null, cw = 0, ch = 0, frameKey = '', lastClip = '';
+  function track(fn, clip = null) { getRect = fn; getClip = clip; }
   function setCanvasSize(w, h) {
     w = Math.round(w);
     h = Math.round(h);
@@ -140,6 +140,8 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
     const x = Math.round(r.left + r.width / 2 - cw / 2), y = Math.round(r.top + r.height / 2 - ch / 2);
     const move = `translate3d(${x}px,${y}px,0)`;
     if (move !== lastMove) { lastMove = move; canvas.style.transform = move; }
+    const clip = getClip ? clipPath(getClip(), x, y) : '';
+    if (clip !== lastClip) { lastClip = clip; canvas.style.clipPath = clip; }
     const k = `${r.width.toFixed(1)}|${r.height.toFixed(1)}|${(r.left - x).toFixed(1)}|${(r.top - y).toFixed(1)}`;
     if (k !== frameKey) {
       frameKey = k;
@@ -234,12 +236,15 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
     dirty = true;
     applyStory();
     granas.setStory(storyGranas());
-    flo.scale.setScalar(1 - story.presence);
-    flo.visible = story.presence < 0.999;
+    // los ingredientes se achican hacia el centro: se van a mitad de camino, así no llegan como puntitos al arco
+    const floS = clamp01(1 - story.presence * 2);
+    flo.scale.setScalar(floS);
+    flo.visible = floS > 0.001;
     syncDrip();
   }
-  // Los toppings de muestra son solo de "Armalo": al irse a la carta la salsa se retira y las granas desaparecen
-  const storyGranas = () => (story.presence > 0.5 ? story.show : 0);
+  // Los toppings de muestra son solo de "Armalo": al irse a la carta la salsa se retira y las granas desaparecen.
+  // null en el hero y la carta: ahí se ven las granas que eligió el cliente
+  const storyGranas = () => (story.presence < 0.001 ? null : story.presence > 0.5 ? story.show : 0);
   // Cada pieza entra en su tramo: la base sube desde abajo, las bochas caen con rebote
   function applyStory(at = fmt) {
     if (!formats) return;

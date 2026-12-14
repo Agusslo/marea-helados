@@ -8,4 +8,10 @@
 ## Correr
 
 - `npm run dev` levanta Vite en http://localhost:5173.
-- `npm run build` genera `dist/` (es lo que publica Vercel, ver `vercel.json`).
+- `npm run build` genera `dist/`.
+- `npm test` revisa el control de `src/config.js`.
+
+## Publicar
+
+- La demo se publica en GitHub Pages con cada push a `main` (`.github/workflows/pages.yml`, build con `--base=/<repo>/`).
+- Los sitios de clientes van en Cloudflare Pages (`npm run build`, salida `dist`): GitHub Pages no permite uso comercial y el plan gratis de Vercel tampoco. No volver a agregar `vercel.json`.

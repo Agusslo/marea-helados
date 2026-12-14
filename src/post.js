@@ -29,11 +29,20 @@ void main() {
   gl_FragColor = vec4(gl_FragColor.rgb * c.a, c.a);
 }`;
 
-const BRIGHT = `uniform sampler2D tDiffuse; uniform float threshold; varying vec2 vUv;
+// Brillos a 1/4 de resolución. Con una sola muestra por píxel, un reflejo de 1 px (el baño de chocolate, muy brillante)
+// entraba o no según dónde cayera y se veía como un cuadradito titilando. 4 muestras bilineales = el promedio de los
+// 4×4 píxeles de abajo; cada una pesa 1/(1+luz) para que un punto muy fuerte no domine, y el resultado tiene techo.
+const BRIGHT = `uniform sampler2D tDiffuse; uniform float threshold; uniform vec2 texel; varying vec2 vUv;
+float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 void main() {
-  vec4 c = texture2D(tDiffuse, vUv);
-  float l = dot(c.rgb, vec3(.2126, .7152, .0722));
-  gl_FragColor = vec4(c.rgb * smoothstep(threshold, threshold + .5, l), 1.);
+  vec3 sum = vec3(0.); float w = 0.;
+  for (int i = 0; i < 4; i++) {
+    vec3 c = texture2D(tDiffuse, vUv + vec2(i == 0 || i == 2 ? -1. : 1., i < 2 ? -1. : 1.) * texel).rgb;
+    float k = 1. / (1. + luma(c));
+    sum += c * k; w += k;
+  }
+  vec3 c = sum / w;
+  gl_FragColor = vec4(min(c * smoothstep(threshold, threshold + .6, luma(c)), vec3(1.5)), 1.);
 }`;
 
 const GLOW = `uniform sampler2D tDiffuse; uniform float strength; varying vec2 vUv;
@@ -43,7 +52,9 @@ void main() {
   gl_FragColor.a = 0.;
 }`;
 
-const BLOOM = { threshold: 0.85, strength: 0.55 };
+// blur: radio de cada pasada a 1/4 de resolución. Empieza chico y crece: con radio grande de entrada las 9 muestras
+// quedan separadas y cada brillo se copia en una grilla de cuadraditos; las pasadas chicas antes lo dejan liso.
+const BLOOM = { threshold: 0.95, strength: 0.55, blur: [1, 1.8, 3] };
 const DOF_RADIUS = 1.6; // px a media resolución, por pasada (son dos)
 
 const rt = (w, h, opts) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, ...opts });
@@ -61,7 +72,7 @@ export function createPost(renderer, scene, cam) {
   const main = rt(1, 1, { samples: 4 }), bgA = rt(1, 1), bgB = rt(1, 1), blA = rt(1, 1), blB = rt(1, 1);
   const blur = quad(BLUR, { dir: { value: new THREE.Vector2() } });
   const composite = quad(COMPOSITE, {}, PREMULT);
-  const bright = quad(BRIGHT, { threshold: { value: BLOOM.threshold } });
+  const bright = quad(BRIGHT, { threshold: { value: BLOOM.threshold }, texel: { value: new THREE.Vector2() } });
   const glow = quad(GLOW, { strength: { value: BLOOM.strength } }, ADDITIVE);
 
   const pass = (q, input, output) => {
@@ -69,8 +80,8 @@ export function createPost(renderer, scene, cam) {
     renderer.setRenderTarget(output);
     q.render(renderer);
   };
-  const blurTwice = (a, b, radius) => {
-    for (const r of [radius, radius * 2]) {
+  const blurPasses = (a, b, radii) => {
+    for (const r of radii) {
       blur.material.uniforms.dir.value.set(r / a.width, 0);
       pass(blur, a, b);
       blur.material.uniforms.dir.value.set(0, r / a.height);
@@ -85,6 +96,7 @@ export function createPost(renderer, scene, cam) {
   return {
     setSize(w, h) { // en píxeles del buffer
       main.setSize(w, h);
+      bright.material.uniforms.texel.value.set(1 / w, 1 / h);
       bgA.setSize(w >> 1, h >> 1); bgB.setSize(w >> 1, h >> 1);
       blA.setSize(w >> 2, h >> 2); blB.setSize(w >> 2, h >> 2);
     },
@@ -100,7 +112,7 @@ export function createPost(renderer, scene, cam) {
       renderer.setRenderTarget(bgA);
       renderer.clear();
       renderer.render(scene, cam);
-      blurTwice(bgA, bgB, DOF_RADIUS);
+      blurPasses(bgA, bgB, [DOF_RADIUS, DOF_RADIUS * 2]);
 
       cam.layers.set(0);
       renderer.setRenderTarget(main);
@@ -109,7 +121,7 @@ export function createPost(renderer, scene, cam) {
       renderer.render(scene, cam);
 
       pass(bright, main, blA);
-      blurTwice(blA, blB, 1.5);
+      blurPasses(blA, blB, BLOOM.blur);
 
       renderer.setRenderTarget(null);
       renderer.clear();

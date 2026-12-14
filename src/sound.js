@@ -17,20 +17,17 @@ const audio = () => {
 };
 
 /**
- * Conecta el botón de sonido (aria-pressed): prende y apaga la música con fundido.
- * Sus 3 barritas siguen el ritmo mientras suena; quietas con movimiento reducido.
+ * Conecta el botón de sonido: un interruptor (aria-pressed, con nombre fijo) que prende y apaga la música con fundido.
+ * Las 2 ondas del parlante laten con la música mientras suena; quietas con movimiento reducido.
  */
 export function setupSound(button, { motion }) {
-  const bars = [...button.querySelectorAll('.bar')];
-  const sync = () => {
-    button.setAttribute('aria-pressed', String(on));
-    button.setAttribute('aria-label', on ? 'Apagar música' : 'Prender música');
-  };
+  const waves = [...button.querySelectorAll('.w')];
+  const sync = () => button.setAttribute('aria-pressed', String(on));
   sync();
 
-  // graves, medios y agudos del análisis → alto de cada barrita: [desde, hasta (bins de ~190 Hz), nivel bajo, nivel alto]
-  // (niveles medidos con el loop sonando: cada barrita recorre todo su alto)
-  const BANDS = [[1, 4, 120, 200], [4, 10, 55, 115], [12, 30, 5, 70]];
+  // graves y medios del análisis → opacidad de cada onda: [desde, hasta (bins de ~190 Hz), nivel bajo, nivel alto]
+  // (niveles medidos con el loop sonando: cada onda recorre todo su rango)
+  const BANDS = [[1, 4, 120, 200], [4, 10, 55, 115]];
   let raf = 0, data = null;
   const dance = () => {
     data ??= new Uint8Array(music.analyser.frequencyBinCount);
@@ -39,11 +36,11 @@ export function setupSound(button, { motion }) {
       let sum = 0;
       for (let k = a; k <= b; k++) sum += data[k];
       const v = Math.min(1, Math.max(0, (sum / (b - a + 1) - lo) / (hi - lo)));
-      bars[i].style.transform = `scaleY(${(0.25 + v * 0.75).toFixed(3)})`;
+      waves[i].style.opacity = (0.35 + v * 0.65).toFixed(3);
     });
     raf = requestAnimationFrame(dance);
   };
-  const stopDance = () => { cancelAnimationFrame(raf); raf = 0; bars.forEach((b) => { b.style.transform = ''; }); };
+  const stopDance = () => { cancelAnimationFrame(raf); raf = 0; waves.forEach((w) => { w.style.opacity = ''; }); };
 
   button.addEventListener('click', () => {
     on = !on;
