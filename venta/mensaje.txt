@@ -1,0 +1,7 @@
+¡Hola! ¿Cómo andan? Les escribo porque armé un sitio pensado para heladerías y me encantaría mostrárselos.
+
+Es una demo con una heladería de ejemplo: el helado se ve en 3D, el cliente elige sabor, formato y toppings, y el pedido les llega completo por WhatsApp (con nombre, retiro o delivery, horario y forma de pago). Los precios se cambian desde una planilla de Google y muestra solo si están abiertos o cerrados.
+
+Pruébenla desde el celu: https://agusslo.github.io/marea-helados/
+
+Si les copa, la armo con sus sabores, precios y colores. ¡Cualquier cosa me escriben!
