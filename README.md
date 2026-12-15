@@ -89,9 +89,24 @@ GitHub Pages no es para sitios comerciales (sus condiciones excluyen tiendas y n
    - Build command: `npm run build`
    - Build output directory: `dist`
    - Variable de entorno `NODE_VERSION` = `22`
-4. Cada push a la rama elegida vuelve a publicar. En **Custom domains** se conecta el dominio del local.
+4. Cada push a la rama elegida vuelve a publicar. Queda en `<proyecto>.pages.dev` hasta que conectes el dominio (abajo).
 
 Cloudflare sirve el sitio en la raíz del dominio, así que no hace falta `--base`.
+
+#### Dominio .com.ar de NIC Argentina
+
+El dominio va a nombre del local: así es suyo aunque cambie de proveedor. Los nombres de los menús pueden cambiar un poco; los pasos son estos.
+
+1. **Registrar el dominio.** En [nic.ar](https://nic.ar) se entra con la Clave Fiscal de ARCA (nivel 2 o más). El titular es quien inicia sesión, así que lo hace el dueño del local, o te suma como representante desde el **Administrador de Relaciones** de ARCA (servicio de NIC Argentina) para que lo hagas vos a su nombre. Buscá el nombre, registralo y pagá el arancel anual.
+2. **Sumar el dominio a Cloudflare.** En el panel de Cloudflare: **Add a domain** → escribí `tuheladeria.com.ar` → plan **Free**. Cuando pregunte por registros DNS, seguí sin agregar ninguno. Al final te da **dos nameservers** (del tipo `nombre.ns.cloudflare.com`).
+3. **Delegar el dominio a Cloudflare.** En NIC Argentina, entrá al dominio y usá la opción **Delegar**: cargá los dos nameservers de Cloudflare, tal cual, y confirmá. Suele tardar de minutos a unas horas (hasta 48 h). Cloudflare avisa por mail cuando el dominio queda **Active**.
+4. **Conectarlo al sitio.** En **Workers & Pages** → el proyecto → **Custom domains** → **Set up a custom domain** → `tuheladeria.com.ar` → **Activate domain**. Cloudflare crea solo el registro DNS y el certificado. Repetí con `www.tuheladeria.com.ar`.
+5. **www al dominio sin www** (para que haya una sola dirección): **Rules** → **Redirect Rules** → plantilla **Redirect from WWW to root**.
+6. **https.** El certificado se emite solo en unos minutos. En **SSL/TLS** → **Edge Certificates**, activá **Always Use HTTPS**.
+7. **Avisarle al sitio su dirección.** En `src/config.js` poné `url: 'https://tuheladeria.com.ar/'` (con la `/` final) y hacé push: es la que usan la imagen al compartir y los datos para buscadores.
+8. **Probar.** Abrí `https://tuheladeria.com.ar` y `http://www.tuheladeria.com.ar` (tiene que terminar en la primera, con candado), y compartí el link por WhatsApp para ver la imagen.
+
+Los `.com.ar` se renuevan cada año en NIC Argentina, que avisa por mail antes del vencimiento. Si no se renueva, el sitio deja de verse en ese dominio.
 
 ## Estructura
 
