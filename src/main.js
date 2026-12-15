@@ -2,7 +2,10 @@ import gsap from 'gsap';
 import config from './config.js';
 import { FLAVORS as F, FORMATS, EXTRAS, MODELS, ING_SVG, ING_SVG_POS } from './flavors.js';
 import { posterUrl } from './framing.js';
-import { esc, money, COLOR_KEYS, wordHtml, tagsHtml, counterText, faviconSvg } from './render.js';
+import { esc, money, COLOR_KEYS, wordHtml, tagsHtml, counterText, faviconSvg, menuHtml } from './render.js';
+import { openStatus, openLabel } from './hours.js';
+import { loadSheet, norm } from './sheet.js';
+import { orderText, whatsappUrl } from './order.js';
 import { wash, paintHero, createTitle, flyToCart, intro, revealFooter } from './effects.js';
 import { setupJourney } from './journey.js';
 import { setupSmooth } from './smooth.js';
@@ -26,7 +29,7 @@ const sound = setupSound($('#snd'), { motion: anim });
 // Va antes que el marquee y el footer: ScrollTrigger mide en orden y el pin de "Armalo" corre todo lo de abajo
 const journey = setupJourney({ slots: { hero: stage, story: $('#armaStage'), dock: $('#dock') }, steps: [...$$('.step')], motion: anim });
 $$('.marquee').forEach((el) => setupMarquee(el, anim));
-setupCursor({ spinArea: stage, magnets: $$('#add, #bagBtn, #prev, #next, #wa'), motion: anim });
+setupCursor({ spinArea: stage, magnets: $$('#add, #bagBtn, #prev, #next, #toForm, #wa'), motion: anim });
 revealFooter({ page: $('.page'), foot: $('#foot'), motion: anim });
 let cur = 0, qty = 1, tl = null, three = null, flat = false;
 const cart = [];
@@ -216,15 +219,31 @@ function renderCart() {
   $('#items').innerHTML = cart.length
     ? cart.map((c, i) => `<li><span>${c.q}× ${esc(c.n)} · ${money(c.p * c.q)}</span><small>${esc(c.f)}${c.ex.length ? ' · ' + esc(c.ex.join(', ')) : ''}</small><button class="rm" type="button" data-i="${i}">Quitar</button></li>`).join('')
     : '<li class="empty">Todavía no agregaste nada.</li>';
-  $('#total').textContent = money(tot);
-  const txt = config.saludoWhatsapp + '\n' + cart.map((c) => `- ${c.q}x ${c.n} (${c.f}${c.ex.length ? ', ' + c.ex.join(', ') : ''})`).join('\n') + '\nTotal: ' + money(tot);
-  const w = $('#wa');
-  w.href = `https://wa.me/${config.whatsapp}?text=` + encodeURIComponent(txt);
-  w.setAttribute('aria-disabled', !cart.length);
+  $('#total').textContent = $('#total2').textContent = money(tot);
+  $('#toForm').disabled = !cart.length;
+  if (!cart.length) showStep(false, false);
 }
+
+// Paso final del pedido: nombre, entrega, horario y pago van en el mensaje de WhatsApp
+const order = $('#order');
+function showStep(form, focus = true) {
+  $('#list').hidden = form;
+  order.hidden = !form;
+  if (focus) (form ? order.elements.nombre : $('#toForm')).focus();
+}
+const syncPlace = () => { $('#ubicacion').hidden = !config.pedido.delivery || order.elements.entrega.value !== config.pedido.delivery; };
+syncPlace();
+order.addEventListener('change', syncPlace);
+$('#toForm').onclick = () => showStep(true);
+$('#back').onclick = () => showStep(false);
+order.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (cart.length) window.open(whatsappUrl(orderText(cart, Object.fromEntries(new FormData(order)))), '_blank', 'noopener');
+});
 $('#items').onclick = (e) => { const b = e.target.closest('.rm'); if (b) { cart.splice(+b.dataset.i, 1); renderCart(); } };
 function openCart(open) {
   renderCart(); // por si un vuelo al carrito no terminó todavía
+  if (open) showStep(false, false);
   $('#cart').hidden = $('#ov').hidden = !open;
   if (open) lenis?.stop(); else lenis?.start(); // la página no se mueve detrás del pedido
   (open ? $('#close') : $('#bagBtn')).focus();
@@ -233,6 +252,33 @@ $('#bagBtn').onclick = $('#mCart').onclick = () => openCart(true);
 $('#mAdd').onclick = () => $('#cfg').requestSubmit();
 $('#close').onclick = $('#ov').onclick = () => openCart(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cart').hidden) openCart(false); });
+
+// Cartel "Abierto ahora / Cerrado · abre…" con los horarios de config.js, en la hora del local
+function paintOpen() {
+  const st = openStatus(config.apertura, new Date(), config.zonaHoraria), text = openLabel(st);
+  $$('.open').forEach((el) => {
+    el.hidden = !text;
+    el.classList.toggle('is-open', Boolean(st?.abierto));
+    el.lastElementChild.textContent = text;
+  });
+}
+paintOpen();
+setInterval(paintOpen, 60_000);
+
+// Precios y descripciones de la planilla (si hay): pisan los de config.js en los sabores con el mismo nombre
+if (config.cartaCsv) {
+  loadSheet(config.cartaCsv).then((rows) => {
+    for (const f of F) {
+      const r = rows.get(norm(f.name));
+      if (r?.precio) f.price = r.precio;
+      if (r?.descripcion) f.desc = r.descripcion;
+    }
+    $('#menu').innerHTML = menuHtml(cur);
+    $('#desc').textContent = F[cur].desc;
+    $('#price').textContent = money(F[cur].price);
+    upPrice();
+  }).catch((err) => console.warn('No se pudo leer la planilla de sabores: quedan los de config.js.', err));
+}
 
 renderCart();
 title.set(F[cur].name);

@@ -153,21 +153,19 @@ export function createGranas({ count, physics }) {
     step(frameDt) {
       if (mode !== 'sim') return mode === 'tween'; // la caída de muestra de "Armalo" avisa por setStory
       acc = Math.min(acc + frameDt, STEP * MAX_STEPS);
-      let moving = false;
-      for (; acc >= STEP; acc -= STEP) moving = integrate(STEP) || moving;
+      for (; acc >= STEP; acc -= STEP) integrate(STEP);
       write();
-      if (!moving) { mode = 'on'; acc = 0; }
+      // termina cuando todas apoyaron (no cuando un cuadro no dio un paso: a 120 Hz o más pasa en el primero)
+      if (st.every((g, i) => i >= spots.length || g.done)) { mode = 'on'; acc = 0; }
       return true;
     },
   };
 
   // Un paso de gravedad y rebote contra la superficie para cada grana que todavía cae
   function integrate(dt) {
-    let moving = false;
     for (let i = 0; i < spots.length; i++) {
       const g = st[i];
       if (g.done) continue;
-      moving = true;
       if (g.wait > 0) { g.wait -= dt; continue; }
       g.s = 1;
       g.vy += GRAVITY * dt;
@@ -181,6 +179,5 @@ export function createGranas({ count, physics }) {
         if (g.vy < 0.6) Object.assign(g, { vy: 0, ox: 0, oz: 0, rot: 0, done: true });
       }
     }
-    return moving;
   }
 }

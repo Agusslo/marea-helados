@@ -35,10 +35,38 @@ Abrí http://localhost:5173.
 | `npm run dev` | Servidor de desarrollo, también accesible desde el celu en la misma red (`--host`). |
 | `npm run build` | Build de producción en `dist/`. |
 | `npm run preview` | Sirve `dist/` para probar el build. |
+| `npm test` | Prueba el control de `config.js`, los horarios, la planilla y el mensaje del pedido. |
 
 ## Usarlo para otra heladería
 
-Todo lo del local está en [`src/config.js`](src/config.js): nombre, logo, colores, sabores, formatos y extras con precios, horarios, dirección, WhatsApp, redes, textos y `demo` (la línea "Sitio de demostración" del pie). Si algo está mal escrito, `npm run dev` y `npm run build` dicen qué (`npm test` prueba ese control).
+Todo lo del local está en [`src/config.js`](src/config.js): nombre, logo, colores, sabores, formatos y extras con precios, horarios, dirección, WhatsApp, redes, textos y `demo` (la línea "Sitio de demostración" del pie). Si algo está mal escrito, `npm run dev` y `npm run build` dicen qué.
+
+Lo que sale de la config además de los textos:
+
+- **Cartel "Abierto ahora / Cerrado · abre a las…"**: lo calcula `apertura` (días, horas y, si hay temporada, meses) en la hora del local (`zonaHoraria`). `horarios` es solo el texto que se lee en "El local y horarios": cuando cambien, cambiá los dos.
+- **Pedido**: antes de abrir WhatsApp se pide nombre, retiro o delivery (con ubicación en la playa, opcional), horario deseado y forma de pago. Todo va en el mensaje. Las opciones están en `pedido`.
+- **"Cómo llegar"**: con `direccion`, abre Google Maps con el recorrido.
+- **Buscadores**: un bloque JSON-LD `IceCreamShop` con nombre, dirección, horarios (de `apertura`) y teléfono (el de `whatsapp`). Los horarios por temporada llevan las fechas de la temporada actual o la próxima, calculadas al construir: con un push por año se mantienen al día.
+- **Estadísticas** (opcional, gratis y sin cookies): el código de [GoatCounter](https://www.goatcounter.com) o el token de [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) en `analytics`. Vacío = no se carga nada.
+
+### Precios desde una Google Sheet (opcional)
+
+Para que el local cambie precios y descripciones sin tocar código:
+
+1. Armá una planilla con una fila de títulos y estas columnas (en cualquier orden):
+
+   | sabor | precio | descripcion |
+   |---|---|---|
+   | Dulce de leche | 4500 | Dulce de leche repostero batido lento… |
+   | Limón al agua | 4200 | |
+
+   - **sabor**: igual que el `nombre` en `config.js` (no importan mayúsculas ni tildes).
+   - **precio**: el número; `$` y puntos se ignoran (`$ 4.500` = 4500). Sin precio queda el de `config.js`.
+   - **descripcion** (opcional): vacía = queda la de `config.js`.
+2. **Archivo → Compartir → Publicar en la Web**: elegí la hoja, formato **Valores separados por comas (.csv)** y **Publicar**. Copiá el link (termina en `output=csv`).
+3. Pegalo en `cartaCsv` de `config.js` y publicá el sitio.
+
+La planilla se lee cada vez que alguien abre la página (Google puede tardar unos minutos en mostrar un cambio). Si no carga, se usan los precios de `config.js`. Solo cambia sabores que ya están en `config.js`: un sabor nuevo necesita sus colores y su poster, así que se agrega ahí.
 
 Después de cambiar sabores, colores o logo, abrí http://localhost:5173/?posters con `npm run dev` corriendo y esperá a que la pestaña diga "Posters listos": regenera los posters de cada sabor, `favicon.ico`, `apple-touch-icon.png` y `share.jpg` (la imagen al compartir el link). `favicon.svg` y `site.webmanifest` salen solos de la config.
 

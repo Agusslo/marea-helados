@@ -72,8 +72,11 @@ export function setupJourney({ slots, steps, motion }) {
   };
   ScrollTrigger.addEventListener('refresh', size);
 
-  // Lugares donde se puede ver el helado (hero entero, arco, tarjeta), con sus bordes redondeados
-  const frames = [slots.hero.closest('header'), slots.story, slots.dock];
+  // Lugares donde se puede ver el helado (hero entero, arco, tarjeta), con sus bordes redondeados. Los textos del hero
+  // y el panel "Armalo a tu gusto" quedan dentro del hero: como el recorte es par-impar, ahí el helado no se dibuja
+  // (en el celu pasa por encima de ellos al bajar a "Armalo")
+  const hero = slots.hero.closest('header');
+  const frames = [hero, slots.story, slots.dock, hero.querySelector('.copy'), hero.querySelector('.panel')];
   let radii = [];
   const readRadii = () => {
     radii = frames.map((el) => { const cs = getComputedStyle(el); return [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(parseFloat); });

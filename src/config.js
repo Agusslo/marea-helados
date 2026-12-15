@@ -31,14 +31,43 @@ export default {
   // '' = WhatsApp le pide al cliente que elija a quién mandarlo
   whatsapp: '',
   saludoWhatsapp: 'Hola Marea! Quiero pedir:',
-  direccion: '', // ej. 'Av. Costanera 1234, Mar del Plata'; '' = no se muestra
+  // Se muestra en "El local" con el botón "Cómo llegar" (abre Google Maps) y va en los datos para buscadores. '' = no se muestra
+  direccion: 'Playa Grande, Mar del Plata',
   redes: [], // ej. [{ nombre: 'Instagram', url: 'https://instagram.com/marea' }]
+
+  // Cuándo abre el local: calcula el cartel "Abierto ahora / Cerrado · abre a las…" y va en los datos para buscadores.
+  // dias: 'todos' o lista de 'lun' 'mar' 'mie' 'jue' 'vie' 'sab' 'dom'. abre y cierra: 'HH:MM' (si cierra después
+  // de medianoche, poné la hora igual: '11:00' a '01:00'). meses: 1 a 12, opcional (sin meses = todo el año).
+  apertura: [
+    { dias: 'todos', abre: '11:00', cierra: '01:00', meses: [12, 1, 2, 3] },
+    { dias: ['sab', 'dom'], abre: '13:00', cierra: '22:00', meses: [4, 11] },
+  ],
+  zonaHoraria: 'America/Argentina/Buenos_Aires', // la del local: el cartel no depende de dónde esté el cliente
+  // Lo que se lee en "El local y horarios" (texto libre)
   horarios: [
     ['Diciembre a marzo', '11 a 1 h'],
     ['Abril y noviembre', 'Fines de semana, 13 a 22 h'],
     ['Delivery en la playa', '14 a 19 h'],
     ['Retiro en el local', 'Sin cargo'],
   ],
+
+  // Antes de mandar el pedido por WhatsApp se piden nombre, entrega, horario deseado y forma de pago
+  pedido: {
+    retiro: 'Retiro en el local', // '' = sin retiro
+    delivery: 'Delivery en la playa', // '' = sin delivery. Con delivery se pide la ubicación (opcional para el cliente)
+    ubicacion: 'Bajada o parador', // ejemplo que se ve en el campo de la ubicación
+    pagos: ['Efectivo', 'Transferencia', 'Mercado Pago'],
+  },
+
+  // Sabores y precios desde una Google Sheet publicada como CSV (ver README). '' = se usan los de `sabores`.
+  // Si la planilla no carga, también se usan los de `sabores`.
+  cartaCsv: '',
+
+  // Estadísticas de visitas gratis, sin cookies. '' = desactivado
+  analytics: {
+    goatcounter: '', // el código de tu sitio: si tu panel es https://marea.goatcounter.com, es 'marea'
+    cloudflare: '', // el token de Cloudflare Web Analytics (32 letras y números)
+  },
 
   textos: {
     marquesina: ['Helado artesanal', 'a una cuadra del mar'],
@@ -48,7 +77,8 @@ export default {
       ['Las bochas.', 'Hacemos cada sabor todos los días en el local.'],
       ['El final es tuyo.', 'Baño, granas o salsa.'],
     ],
-    carta: { titulo: 'La carta de hoy', bajada: '{n} sabores hechos en el día. Pasá el mouse o tocá uno para verlo de cerca.' }, // {n}: cantidad de sabores
+    // {n}: cantidad de sabores. Después de la bajada va la pista: `mouse` en compu, `tactil` en pantallas táctiles
+    carta: { titulo: 'La carta de hoy', bajada: '{n} sabores hechos en el día.', mouse: 'Pasá el mouse o tocá uno para verlo de cerca.', tactil: 'Tocá uno para verlo de cerca.' },
     local: {
       titulo: 'Helado artesanal a una cuadra del mar',
       parrafos: [

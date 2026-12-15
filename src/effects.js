@@ -92,6 +92,7 @@ export function revealFooter({ page, foot, motion }) {
   if (!motion) return;
   // el footer es sticky: se mide desde el final de la página, no desde su propia posición
   const st = { trigger: page, start: 'bottom bottom', end: () => `+=${foot.offsetHeight}`, scrub: 0.6 };
-  gsap.from(foot.querySelectorAll(':scope > *'), { yPercent: 40, opacity: 0.2, stagger: 0.05, ease: 'none', scrollTrigger: st });
+  // solo se desliza, sin transparencia: el texto se lee bien en todo momento
+  gsap.from(foot.querySelectorAll(':scope > *'), { yPercent: 40, stagger: 0.05, ease: 'none', scrollTrigger: st });
   gsap.from(foot.querySelector('.foot-mark path'), { drawSVG: 0, duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: page, start: 'bottom 85%', toggleActions: 'play none none reverse' } });
 }

@@ -10,10 +10,11 @@ export const posterUrl = (i) => `${import.meta.env.BASE_URL}posters/${i}.webp`;
 /**
  * clip-path del canvas: la unión de los lugares del helado (rectángulos redondeados en px de pantalla), relativa al
  * canvas en (ox, oy). Así el helado solo se dibuja dentro del hero, el arco y la tarjeta: nunca sobre textos.
+ * Par-impar: una forma dentro de otra es un agujero (los lugares no se tocan entre sí).
  * @param {{r: DOMRect, rad: number[]}[]} shapes rad: radios [arriba izq, arriba der, abajo der, abajo izq]
  */
 export function clipPath(shapes, ox, oy) {
-  return `path('${shapes.map(({ r, rad }) => roundRect(r.left - ox, r.top - oy, r.width, r.height, rad)).join(' ')}')`;
+  return `path(evenodd, '${shapes.map(({ r, rad }) => roundRect(r.left - ox, r.top - oy, r.width, r.height, rad)).join(' ')}')`;
 }
 function roundRect(x, y, w, h, rad) {
   // los radios que no entran se achican todos juntos, como en border-radius

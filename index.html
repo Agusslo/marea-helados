@@ -30,6 +30,7 @@
 <section class="wrap" id="sabores" aria-label="Sabores">
   <div id="word" aria-hidden="true" style="--len:<!--len-->"><!--word--></div>
   <div class="copy">
+    <p class="open" hidden><i aria-hidden="true"></i><span></span></p>
     <h1 class="txt" id="name"><!--name--></h1>
     <p class="d txt" id="desc"><!--desc--></p>
     <ul class="tags txt" id="tags"><!--tags--></ul>
@@ -97,10 +98,10 @@
 
 <div class="marquee" id="mq1" aria-hidden="true"><div class="mq-track"><p><!--marquee--></p></div></div>
 
-<section class="band" id="carta"><div class="carta">
+<section class="band" id="carta" aria-labelledby="cartaT"><div class="carta">
   <div class="dock" id="dock" aria-hidden="true"></div>
   <div class="carta-list">
-    <h2><!--cartaTitle--></h2>
+    <h2 id="cartaT"><!--cartaTitle--></h2>
     <p><!--cartaIntro--></p>
     <ul class="menu" id="menu"><!--menu--></ul>
   </div>
@@ -114,7 +115,7 @@
       <h2><!--localTitle--></h2>
       <!--localText-->
     </div>
-    <ul class="hrs"><!--hours--></ul>
+    <div><p class="open" hidden><i aria-hidden="true"></i><span></span></p><ul class="hrs"><!--hours--></ul></div>
   </div>
 </main>
 </div>
@@ -125,13 +126,26 @@
   <p class="foot-cred">Modelo 3D basado en Tripo AI (CC BY 4.0), generado con Hunyuan3D 2.1 · Iluminación: HDRI “Studio Small 09” de Poly Haven (CC0)</p>
 </footer>
 
-<div class="mbar" aria-label="Pedido rápido"><span id="mName"><!--mName--></span><button class="ma" id="mAdd" type="button">Agregar</button><button class="mc" id="mCart" type="button">Pedido <b id="mN">0</b></button></div>
+<div class="mbar" role="region" aria-label="Pedido rápido"><span id="mName"><!--mName--></span><button class="ma" id="mAdd" type="button">Agregar</button><button class="mc" id="mCart" type="button">Pedido <b id="mN">0</b></button></div>
 <div class="ov" id="ov" hidden></div>
-<aside id="cart" hidden aria-label="Tu pedido">
-  <div class="ch"><h2>Tu pedido</h2><button class="x" id="close" type="button" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <ul id="items"></ul>
-  <div class="tot"><span>Total</span><b id="total">$0</b></div>
-  <a class="wa" id="wa" href="#" aria-disabled="true">Enviar pedido por WhatsApp</a>
+<aside id="cart" hidden aria-labelledby="cartT" data-lenis-prevent>
+  <div class="ch"><h2 id="cartT">Tu pedido</h2><button class="x" id="close" type="button" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="cstep" id="list">
+    <ul id="items"></ul>
+    <div class="tot"><span>Total</span><b id="total">$0</b></div>
+    <button class="wa" id="toForm" type="button" disabled>Seguir</button>
+  </div>
+  <!-- paso final: los datos van en el mensaje de WhatsApp -->
+  <form class="cstep" id="order" hidden>
+    <label class="field">Tu nombre<input name="nombre" autocomplete="name" maxlength="60" required></label>
+    <fieldset><legend>Entrega</legend><div class="pills"><!--entregas--></div></fieldset>
+    <label class="field" id="ubicacion" hidden>Ubicación en la playa <small>(opcional)</small><input name="ubicacion" maxlength="80" placeholder="<!--ubicacion-->"></label>
+    <label class="field">Horario deseado <small>(vacío = lo antes posible)</small><input name="hora" type="time"></label>
+    <fieldset><legend>Forma de pago</legend><div class="pills"><!--pagos--></div></fieldset>
+    <div class="tot"><span>Total</span><b id="total2">$0</b></div>
+    <button class="wa" id="wa" type="submit">Enviar pedido por WhatsApp</button>
+    <button class="back" id="back" type="button">Volver al pedido</button>
+  </form>
 </aside>
 
 <canvas id="gl" aria-hidden="true"></canvas>

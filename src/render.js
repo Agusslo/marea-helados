@@ -1,5 +1,6 @@
 import config from './config.js';
 import { FLAVORS as F, FORMATS, EXTRAS } from './flavors.js';
+import { openingHoursLd } from './hours.js';
 
 // Marcado a partir de config.js. Lo usan main.js (al cambiar de sabor) y vite.config.js,
 // que lo pre-renderiza en index.html: así al recargar no aparece nada de golpe.
@@ -65,7 +66,22 @@ function headHtml() {
     '<meta name="twitter:card" content="summary_large_image">',
   ];
   if (config.url) tags.push(`<meta property="og:url" content="${esc(config.url)}">`);
+  // < escapado: ningún texto de config.js puede cerrar el <script>
+  tags.push(`<script type="application/ld+json">${JSON.stringify(shopLd()).replace(/</g, '\\u003c')}</script>`);
+  const { goatcounter, cloudflare } = config.analytics;
+  if (goatcounter) tags.push(`<script data-goatcounter="https://${esc(goatcounter)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`);
+  if (cloudflare) tags.push(`<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cloudflare)}"}'></script>`);
   return tags.join('\n');
+}
+
+// Datos estructurados para buscadores (schema.org): nombre, dirección, horarios y teléfono (el de WhatsApp)
+function shopLd() {
+  const ld = { '@context': 'https://schema.org', '@type': 'IceCreamShop', name: config.nombre, description: config.descripcion };
+  if (config.url) Object.assign(ld, { url: config.url, image: config.url + 'share.jpg' });
+  if (config.direccion) ld.address = config.direccion;
+  if (config.whatsapp) ld.telephone = '+' + config.whatsapp;
+  if (config.apertura.length) ld.openingHoursSpecification = openingHoursLd(config.apertura);
+  return ld;
 }
 
 const marquee = () => {
@@ -74,8 +90,10 @@ const marquee = () => {
 };
 const steps = () => config.textos.armalo.map(([h, p], i) => `<li class="step"><b aria-hidden="true">${String(i + 1).padStart(2, '0')}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('');
 const address = () => (config.direccion
-  ? `<p class="dir"><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(config.direccion)}" target="_blank" rel="noopener">${esc(config.direccion)}</a></p>`
+  ? `<p class="dir">${esc(config.direccion)} <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(config.direccion)}" target="_blank" rel="noopener">Cómo llegar</a></p>`
   : '');
+// Opciones del paso final del pedido; con una sola, ya viene elegida
+const radios = (name, opts) => opts.map((o, i) => `<label><input type="radio" name="${name}" value="${esc(o)}"${i ? '' : ' required'}${opts.length === 1 ? ' checked' : ''}><span>${esc(o)}</span></label>`).join('');
 const socials = () => config.redes.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nombre)}</a>`).join('');
 
 /** Piezas que reemplazan los comentarios <!--clave--> de index.html, para el primer sabor. */
@@ -105,7 +123,8 @@ export function prerender() {
     steps: steps(),
     marquee: marquee(),
     cartaTitle: esc(c.textos.carta.titulo),
-    cartaIntro: esc(c.textos.carta.bajada.replace('{n}', NUMBERS[n - 1] ?? n)),
+    // la pista cambia con el tipo de pantalla, en CSS (hover: none): sin parpadeo y sin JS
+    cartaIntro: `${esc(c.textos.carta.bajada.replace('{n}', NUMBERS[n - 1] ?? n))} <span class="hint-mouse">${esc(c.textos.carta.mouse)}</span><span class="hint-touch">${esc(c.textos.carta.tactil)}</span>`,
     menu: menuHtml(0),
     localTitle: esc(c.textos.local.titulo),
     localText: c.textos.local.parrafos.map((p) => `<p>${esc(p)}</p>`).join('') + address(),
@@ -114,5 +133,8 @@ export function prerender() {
     socials: socials(),
     demo: c.demo ? '<p class="foot-demo">Sitio de demostración</p>' : '',
     mName: esc(f.name),
+    entregas: radios('entrega', [c.pedido.retiro, c.pedido.delivery].filter(Boolean)),
+    pagos: radios('pago', c.pedido.pagos),
+    ubicacion: esc(c.pedido.ubicacion),
   };
 }
