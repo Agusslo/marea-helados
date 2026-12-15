@@ -1,7 +1,15 @@
-¡Hola! ¿Cómo andan? Les escribo porque armé un sitio pensado para heladerías y me encantaría mostrárselos.
+¡Hola! ¿Cómo andan? Soy Agustín, programador, y trabajé varios años en heladerías de la costa.
 
-Es una demo con una heladería de ejemplo: el helado se ve en 3D, el cliente elige sabor, formato y toppings, y el pedido les llega completo por WhatsApp (con nombre, retiro o delivery, horario y forma de pago). Los precios se cambian desde una planilla de Google y muestra solo si están abiertos o cerrados.
+Armé un sitio web pensado para heladerías y me encantaría mostrárselo. Es una demo con una heladería de ejemplo:
+https://agusslo.github.io/marea-helados/
 
-Pruébenla desde el celu: https://agusslo.github.io/marea-helados/
+Lo que hace:
+- El cliente elige sabor, formato y toppings y ve su helado en 3D.
+- Les manda el pedido completo por WhatsApp (nombre, retiro o delivery, horario y forma de pago).
+- Muestra solo si están abiertos o cerrados y tiene un botón para llegar con Google Maps.
+- Va con dominio propio (tuheladeria.com.ar) y funciona perfecto en el celular.
 
-Si les copa, la armo con sus sabores, precios y colores. ¡Cualquier cosa me escriben!
+Les dejo la propuesta con precios en el PDF. Si les copa, la armo con sus sabores, precios, colores y logo en 5 a 7 días hábiles.
+
+Pruébenla desde el celu y cualquier cosa me escriben. ¡Gracias!
+Agustín López · Desarrollo web
