@@ -112,7 +112,7 @@ Los `.com.ar` se renuevan cada año en NIC Argentina, que avisa por mail antes d
 
 ```
 index.html          página (el primer sabor se precarga en el build)
-public/             modelo 3D (cone.json + tex.jpg), HDRI, posters e íconos
+public/             modelo 3D (cone.glb comprimido con meshopt + tex.webp), HDRI, posters e íconos
 src/main.js         arranque: carrito, sabores, scroll, cursor, sonido
 src/scene.js        escena three.js: helado, formatos, extras, loop de render
 src/journey.js      el helado viaja entre portada, "Armalo" y la carta

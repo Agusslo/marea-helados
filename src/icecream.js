@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
-// Material del helado escaneado: proyecta tex.jpg de frente, tiñe la parte de arriba del sabor
+// Material del helado escaneado: proyecta tex.webp de frente, tiñe la parte de arriba del sabor
 // y suma dos capas que se vuelcan desde la punta: baño de chocolate y salsa de dulce de leche.
 
-const UV = [0.123, 0.869, 0.033, 0.964]; // caja del helado dentro de tex.jpg (u0,u1,v0,v1)
+const UV = [0.123, 0.869, 0.033, 0.964]; // caja del helado dentro de tex.webp (u0,u1,v0,v1)
 const CUT = 0.52; // altura (0-1) donde termina el barquillo en el escaneo
 
 /** Proyecta la textura de frente sobre todo el escaneo (antes de cortarlo: las piezas comparten atributos). */

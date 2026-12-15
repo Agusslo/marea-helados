@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import gsap from 'gsap';
 import { narrowZoom, clipPath } from './framing.js';
@@ -418,9 +419,9 @@ export function createScene({ canvas, stage, hero, motion, flavors }) {
 
   // Modelo de Tripo + HDRI de Poly Haven; hasta que carguen se ve el poster (main.js)
   api.loaded = Promise.all([
-    new HDRLoader().loadAsync(BASE + 'hdri/studio_small_09_1k.hdr'),
-    new GLTFLoader().loadAsync(BASE + 'cone.json'),
-    new THREE.TextureLoader().loadAsync(BASE + 'tex.jpg'),
+    new HDRLoader().loadAsync(BASE + 'hdri/studio_512.hdr'), // el 1k reducido a la mitad: los reflejos se ven iguales (RoomEnvironment no: lava el helado)
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(BASE + 'cone.glb'), // gltfpack -cc -vpf: posiciones en float, como las lee splitScan
+    new THREE.TextureLoader().loadAsync(BASE + 'tex.webp'),
   ]).then(async ([env, gltf, tex]) => {
     env.mapping = THREE.EquirectangularReflectionMapping;
     scene.environment = env;

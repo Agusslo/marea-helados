@@ -72,8 +72,8 @@ async function reveal3d() {
 const hasWebGL2 = (() => {
   try { return Boolean(document.createElement('canvas').getContext('webgl2')); } catch { return false; }
 })();
-if (!hasWebGL2) useFlatFallback();
-else import('./scene.js').then(({ createScene }) => {
+// El 3D (three + modelo + HDRI) se pide después del primer pintado: antes se ve el poster, que ya viene en el HTML
+const load3d = () => import('./scene.js').then(({ createScene }) => {
   three = createScene({ canvas, stage, hero, motion: anim, flavors: F });
   if (!three) return useFlatFallback(new Error('WebGL no disponible'));
   three.setFlavor(F[cur]);
@@ -83,6 +83,8 @@ else import('./scene.js').then(({ createScene }) => {
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('posters')) import('./posters-dev.js').then((m) => m.makePosters(three, F));
   return three.loaded.then(reveal3d);
 }).catch(useFlatFallback);
+if (!hasWebGL2) useFlatFallback();
+else requestAnimationFrame(() => setTimeout(load3d)); // el setTimeout cae después de que el cuadro se pintó
 
 function unit() {
   const f = +$('[name=fmt]:checked').value;
